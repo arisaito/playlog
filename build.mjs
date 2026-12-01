@@ -7,7 +7,9 @@ import { marked } from "marked";
 import * as sass from "sass";
 
 const TITLE = "playlog";
-const DESCRIPTION = "";
+const DESCRIPTION = "by arisaito";
+const SITE_URL = "https://www.arisaito.com/";
+
 const PER_PAGE = 15; // 1ページの件数
 
 const sample = [
@@ -118,15 +120,38 @@ for (const post of posts.toReversed()) {
 // 1ページ目は /、2ページ目以降は /page/2/ のようになる
 const pageCount = Math.max(1, Math.ceil(posts.length / PER_PAGE));
 
+// 最初・最後・今のページの前後だけ番号を出し、離れたところは … にする
+const pageNumbers = (page) => {
+  const shown = [1, page - 1, page, page + 1, pageCount].filter(
+    (p, i, all) => p >= 1 && p <= pageCount && all.indexOf(p) === i,
+  );
+  return shown.flatMap((p, i) => {
+    const gap = i === 0 ? 1 : p - shown[i - 1];
+    if (gap === 1) return [p];
+    return [gap === 2 ? p - 1 : "…", p];
+  });
+};
+
 const renderPager = (page, root) => {
   if (pageCount === 1) return "";
   const href = (p) => (p === 1 ? root || "./" : `${root}page/${p}/`);
   const newer =
-    page > 1 ? `<a class="newer" href="${href(page - 1)}" rel="prev">← 新しい日記</a>` : "";
+    page > 1
+      ? `<a class="newer" href="${href(page - 1)}" rel="prev">← 新しい日記</a>`
+      : "";
   const older =
-    page < pageCount ? `<a class="older" href="${href(page + 1)}" rel="next">前の日記 →</a>` : "";
+    page < pageCount
+      ? `<a class="older" href="${href(page + 1)}" rel="next">前の日記 →</a>`
+      : "";
+  const numbers = pageNumbers(page)
+    .map((p) => {
+      if (p === "…") return `<span class="gap">…</span>`;
+      const current = p === page ? ` aria-current="page"` : "";
+      return `<a href="${href(p)}" aria-label="${p}ページ目"${current}>${p}</a>`;
+    })
+    .join("");
   return `
-  <nav class="pager" aria-label="ページ送り">${newer}<span>${page} / ${pageCount}</span>${older}</nav>`;
+  <nav class="pager" aria-label="ページ送り">${newer}<div class="pages">${numbers}</div>${older}</nav>`;
 };
 
 const renderLayout = ({ title, root, main, nav }) => `<!doctype html>
@@ -143,8 +168,8 @@ const renderLayout = ({ title, root, main, nav }) => `<!doctype html>
 </head>
 <body>
   <header>
-    <h1>${esc(TITLE)}</h1>
-    <p>${esc(DESCRIPTION)}</p>
+    <h1 class="site-title"><a href="${root}">${esc(TITLE)}</a></h1>
+    <a class="site-link" href="${esc(SITE_URL)}">${esc(DESCRIPTION)}</a>
   </header>
   <main>${main}
   </main>${nav}
@@ -194,4 +219,6 @@ for (const post of posts) {
   await writeFile(`${dir}/index.html`, renderSingle(post));
 }
 await writeFile("dist/style.css", css);
-console.log(`${posts.length}件の日記から一覧${pageCount}ページと記事ページを dist/ に作りました`);
+console.log(
+  `${posts.length}件の日記から一覧${pageCount}ページと記事ページを dist/ に作りました`,
+);
