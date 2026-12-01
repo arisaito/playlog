@@ -1,0 +1,14 @@
+{
+  "name": "playlog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "build": "node build.mjs",
+    "sample": "node build.mjs --sample"
+  },
+  "devDependencies": {
+    "marked": "^18.4.0",
+    "sass": "^1.108.2"
+  }
+}
