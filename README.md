@@ -25,7 +25,7 @@ open dist/index.html
 ```
 
 一覧は1ページ15件です(`build.mjs` の `PER_PAGE`)。
-日付のリンク先が記事ごとのページです(`/posts/Issue番号/`)。
+日付のリンク先が記事ごとのページです(`/posts/20261201-213045/` のような投稿日時)。
 サイト名は `build.mjs` の先頭、見た目は `style.scss` で変えられます。
 `main` にpushすると公開されます。
 

@@ -10,7 +10,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const WATCH = ['build.mjs', 'style.scss'];
 const findFile = (path) => {
   if (path === '/style.css') return ['dist/style.css', 'text/css; charset=utf-8'];
-  if (/^\/((page|posts)\/\d+\/)?$/.test(path)) return [`dist${path}index.html`, 'text/html; charset=utf-8'];
+  if (/^\/((page|posts)\/[\d-]+\/)?$/.test(path)) return [`dist${path}index.html`, 'text/html; charset=utf-8'];
 };
 // 開発中だけ差し込む(公開されるHTMLには入らない)
 const RELOAD = `<script>new EventSource('/__reload').onmessage = () => location.reload();</script>`;

@@ -81,17 +81,39 @@ const formatDate = (iso) =>
     month: "numeric",
     day: "numeric",
     weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
   }).format(new Date(iso));
+
+// 投稿日時(日本時間)をURLにする。例: 20261201-213045
+const JST_OFFSET = 9 * 60 * 60 * 1000;
+const makeSlug = (iso) =>
+  new Date(Date.parse(iso) + JST_OFFSET)
+    .toISOString()
+    .slice(0, 19)
+    .replace(/[-:]/g, "")
+    .replace("T", "-");
 
 const renderPost = (i, root) => `
     <article>
-      <p class="meta"><a href="${root}posts/${i.number}/"><time datetime="${i.created_at}">${formatDate(i.created_at)}</time></a>${i.labels.map((l) => ` <span class="label">${esc(l.name)}</span>`).join("")}</p>
+      <p class="meta"><a href="${root}posts/${i.slug}/"><time datetime="${i.created_at}">${formatDate(i.created_at)}</time></a>${i.labels.map((l) => ` <span class="label">${esc(l.name)}</span>`).join("")}</p>
       <h2>${esc(i.title)}</h2>
       ${marked.parse(i.body ?? "", { breaks: true })}
     </article>`;
 
 const posts = process.argv.includes("--sample") ? sample : await fetchIssues();
-posts.sort((a, b) => b.created_at.localeCompare(a.created_at));
+posts.sort(
+  (a, b) => b.created_at.localeCompare(a.created_at) || b.number - a.number,
+);
+
+// 同じ秒に投稿されたときだけ、後のほうにIssue番号を足して重ならないようにする
+const usedSlugs = new Set();
+for (const post of posts.toReversed()) {
+  const slug = makeSlug(post.created_at);
+  post.slug = usedSlugs.has(slug) ? `${slug}-${post.number}` : slug;
+  usedSlugs.add(post.slug);
+}
 
 // 1ページ目は /、2ページ目以降は /page/2/ のようになる
 const pageCount = Math.max(1, Math.ceil(posts.length / PER_PAGE));
@@ -144,7 +166,7 @@ const renderPage = (page) => {
   });
 };
 
-// 記事ごとのページ。URLはIssue番号なので変わらない
+// 記事ごとのページ。URLは投稿日時なので、編集しても変わらない
 const renderSingle = (post) => {
   const root = "../../";
   return renderLayout({
@@ -167,7 +189,7 @@ for (let page = 1; page <= pageCount; page++) {
   await writeFile(`${dir}/index.html`, renderPage(page));
 }
 for (const post of posts) {
-  const dir = `dist/posts/${post.number}`;
+  const dir = `dist/posts/${post.slug}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/index.html`, renderSingle(post));
 }
