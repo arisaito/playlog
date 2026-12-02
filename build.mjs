@@ -170,6 +170,13 @@ const renderLayout = ({ title, root, main, nav }) => `<!doctype html>
 </head>
 <body>
   <header>
+    <a class="site-logo" href="${root}" tabindex="-1" aria-hidden="true">
+      <span class="tree">
+        <img class="tree-plane" src="${root}tree.png" alt="">
+        <img class="tree-plane" src="${root}tree.png" alt="">
+        <span class="tree-shadow"></span>
+      </span>
+    </a>
     <h1 class="site-title"><a href="${root}">${esc(TITLE)}</a></h1>
     <a class="site-link" href="${esc(SITE_URL)}">${esc(DESCRIPTION)}</a>
   </header>
@@ -222,7 +229,10 @@ for (const post of posts) {
 }
 await writeFile("dist/style.css", css);
 // public/ の中身(ファビコンなど)はそのまま置く
-await cp("public", "dist", { recursive: true });
+await cp("public", "dist", {
+  recursive: true,
+  filter: (src) => !src.endsWith(".DS_Store"),
+});
 console.log(
   `${posts.length}件の日記から一覧${pageCount}ページと記事ページを dist/ に作りました`,
 );

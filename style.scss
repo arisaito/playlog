@@ -39,6 +39,46 @@ a {
 }
 
 header {
+  // 板ポリ2枚を十字に組んだ木(昔の3Dゲーム風)
+  .site-logo {
+    display: inline-block;
+    width: 7rem;
+    aspect-ratio: 512 / 561; // tree.png の縦横比
+    margin-bottom: 1rem;
+    perspective: 20rem;
+  }
+
+  .tree {
+    position: relative;
+    display: block;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: tree-spin 12s linear infinite;
+  }
+
+  .tree-plane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: visible;
+
+    & + .tree-plane {
+      transform: rotateY(90deg);
+    }
+  }
+
+  // 根元の影。地面に寝かせた楕円
+  .tree-shadow {
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    width: 80%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.4), transparent);
+    transform: translateY(45%) rotateX(90deg);
+  }
+
   .site-link {
     display: inline-block;
     margin-bottom: 0.75rem;
@@ -182,4 +222,22 @@ video {
 
 pre {
   overflow-x: auto;
+}
+
+// 少し上から見下ろしながら回す
+@keyframes tree-spin {
+  from {
+    transform: rotateX(-12deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-12deg) rotateY(360deg);
+  }
+}
+
+// 動きを減らす設定の人には、止めた状態で斜めから見せる
+@media (prefers-reduced-motion: reduce) {
+  header .tree {
+    animation: none;
+    transform: rotateX(-12deg) rotateY(-35deg);
+  }
 }
