@@ -2,7 +2,7 @@
 //   npm run build   実際のIssueから作る
 //   npm run sample  見本データで作る(見た目の確認用)
 import { execFileSync } from "node:child_process";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { marked } from "marked";
 import * as sass from "sass";
 
@@ -165,6 +165,8 @@ const renderLayout = ({ title, root, main, nav }) => `<!doctype html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="${root}style.css">
+  <link rel="icon" href="${root}favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
 </head>
 <body>
   <header>
@@ -219,6 +221,8 @@ for (const post of posts) {
   await writeFile(`${dir}/index.html`, renderSingle(post));
 }
 await writeFile("dist/style.css", css);
+// public/ の中身(ファビコンなど)はそのまま置く
+await cp("public", "dist", { recursive: true });
 console.log(
   `${posts.length}件の日記から一覧${pageCount}ページと記事ページを dist/ に作りました`,
 );

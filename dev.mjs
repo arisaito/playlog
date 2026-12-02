@@ -7,9 +7,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.PORT) || 3000;
-const WATCH = ['build.mjs', 'style.scss'];
+const WATCH = ['build.mjs', 'style.scss', 'public'];
 const findFile = (path) => {
   if (path === '/style.css') return ['dist/style.css', 'text/css; charset=utf-8'];
+  if (/^\/[\w-]+\.png$/.test(path)) return [`dist${path}`, 'image/png'];
   if (/^\/((page|posts)\/[\d-]+\/)?$/.test(path)) return [`dist${path}index.html`, 'text/html; charset=utf-8'];
 };
 // 開発中だけ差し込む(公開されるHTMLには入らない)
@@ -31,8 +32,8 @@ const server = createServer(async (req, res) => {
   const file = findFile(path);
   if (!file) return res.writeHead(404).end();
   try {
-    let body = await readFile(file[0], 'utf8');
-    if (path.endsWith('/')) body = body.replace('</body>', () => `${RELOAD}</body>`);
+    let body = await readFile(file[0]);
+    if (path.endsWith('/')) body = body.toString().replace('</body>', () => `${RELOAD}</body>`);
     res.writeHead(200, { 'Content-Type': file[1], 'Cache-Control': 'no-store' }).end(body);
   } catch (e) {
     if (e.code === 'ENOENT' && path !== '/') return res.writeHead(404).end();
