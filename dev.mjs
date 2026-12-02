@@ -1,7 +1,8 @@
 // 見た目の確認用サーバー。保存するたびに作り直し、ブラウザを自動で更新する。
 //   npm run dev            見本データで表示
 //   npm run dev -- --live  実際のIssueで表示
-import { spawnSync } from 'node:child_process';
+//   npm run dev -- --no-open  ブラウザを自動で開かない
+import { spawn, spawnSync } from 'node:child_process';
 import { watch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -58,4 +59,17 @@ server.on('error', (e) => {
   console.error(`ポート${PORT}は使用中です。PORT=3001 npm run dev のように変えてください。`);
   process.exit(1);
 });
-server.listen(PORT, 'localhost', () => console.log(`http://localhost:${PORT} で表示中(Ctrl+Cで終了)`));
+// 既定のブラウザで開く(開けなくても開発は続けられる)
+const openBrowser = (url) => {
+  const [cmd, ...args] =
+    process.platform === 'darwin' ? ['open', url]
+    : process.platform === 'win32' ? ['cmd', '/c', 'start', '', url]
+    : ['xdg-open', url];
+  spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+};
+
+server.listen(PORT, 'localhost', () => {
+  const url = `http://localhost:${PORT}`;
+  console.log(`${url} で表示中(Ctrl+Cで終了)`);
+  if (!process.argv.includes('--no-open')) openBrowser(url);
+});

@@ -45,14 +45,29 @@ header {
     width: 7rem;
     aspect-ratio: 512 / 561; // tree.png の縦横比
     margin-bottom: 1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     perspective: 20rem;
+    -webkit-tap-highlight-color: transparent;
   }
 
+  // 外から順に: 見下ろす角度 → クリックでの回転 → いつもの回転
+  .tree-tilt,
+  .tree-whirl,
   .tree {
     position: relative;
     display: block;
     height: 100%;
     transform-style: preserve-3d;
+  }
+
+  .tree-tilt {
+    transform: rotateX(-12deg);
+  }
+
+  .tree {
     animation: tree-spin 12s linear infinite;
   }
 
@@ -227,10 +242,10 @@ pre {
 // 少し上から見下ろしながら回す
 @keyframes tree-spin {
   from {
-    transform: rotateX(-12deg) rotateY(0deg);
+    transform: rotateY(0deg);
   }
   to {
-    transform: rotateX(-12deg) rotateY(360deg);
+    transform: rotateY(360deg);
   }
 }
 
@@ -238,6 +253,6 @@ pre {
 @media (prefers-reduced-motion: reduce) {
   header .tree {
     animation: none;
-    transform: rotateX(-12deg) rotateY(-35deg);
+    transform: rotateY(-35deg);
   }
 }

@@ -18,7 +18,7 @@
 
 ```bash
 npm install
-npm run dev      # 見た目を確認(http://localhost:3000、保存で自動更新)
+npm run dev      # 見た目を確認(ブラウザが開く、保存で自動更新)
 npm run sample   # 見本データで作る
 npm run build    # 実際のIssueから作る
 open dist/index.html

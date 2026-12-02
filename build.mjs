@@ -170,18 +170,32 @@ const renderLayout = ({ title, root, main, nav }) => `<!doctype html>
 </head>
 <body>
   <header>
-    <a class="site-logo" href="${root}" tabindex="-1" aria-hidden="true">
-      <span class="tree">
-        <img class="tree-plane" src="${root}tree.png" alt="">
-        <img class="tree-plane" src="${root}tree.png" alt="">
-        <span class="tree-shadow"></span>
+    <button class="site-logo" type="button" aria-label="木を回す">
+      <span class="tree-tilt">
+        <span class="tree-whirl">
+          <span class="tree">
+            <img class="tree-plane" src="${root}tree.png" alt="">
+            <img class="tree-plane" src="${root}tree.png" alt="">
+            <span class="tree-shadow"></span>
+          </span>
+        </span>
       </span>
-    </a>
+    </button>
     <h1 class="site-title"><a href="${root}">${esc(TITLE)}</a></h1>
     <a class="site-link" href="${esc(SITE_URL)}">${esc(DESCRIPTION)}</a>
   </header>
   <main>${main}
   </main>${nav}
+  <script>
+    // 木をクリックすると、くるくる回る(連打すると回転が重なる)
+    const whirl = document.querySelector(".tree-whirl");
+    document.querySelector(".site-logo").addEventListener("click", () => {
+      whirl.animate(
+        [{ transform: "rotateY(0deg)" }, { transform: "rotateY(1080deg)" }],
+        { duration: 1500, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", composite: "add" },
+      );
+    });
+  </script>
 </body>
 </html>
 `;
